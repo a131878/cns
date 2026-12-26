@@ -26,7 +26,8 @@ GetAbi() {
 	case "$(uname -m)" in
 		x86_64|amd64) arch='amd64' ;;
 		aarch64|arm64) arch='arm64' ;;
-		*) Error "x-ui 仅提供 amd64 / arm64 版本，当前架构 $(uname -m) 不支持" ;;
+		armv7l|armv6l|arm) arch='arm' ;;
+		*) Error "x-ui 仅提供 amd64 / arm64 / arm(32位) 版本，当前架构 $(uname -m) 不支持" ;;
 	esac
 }
 
@@ -34,13 +35,13 @@ Install() {
 	GetAbi
 	# Alpine(musl) 需 gcompat 运行 glibc 动态链接的 x-ui，tzdata 供面板时区使用
 	if [ -f /etc/alpine-release ]; then
-		apk add --no-cache gcompat tzdata >/dev/null 2>&1
+		apk add --no-cache tzdata >/dev/null 2>&1  # 静态版无需 gcompat，仅需时区库
 	elif command -v systemctl >/dev/null 2>&1; then
 		command -v tzdata >/dev/null 2>&1 || true
 	fi
 
 	tmp=$(mktemp -d) || Error '无法创建临时目录'
-	echo "下载 x-ui-linux-${arch}.tar.gz ..."
+	echo "下载 x-ui-linux-${arch}.tar.gz (架构: ${arch}) ..."
 	dl "$tmp/x-ui.tar.gz" "$RELEASE/x-ui-linux-${arch}.tar.gz" || Error 'x-ui 下载失败'
 	tar -xzf "$tmp/x-ui.tar.gz" -C "$tmp" || Error 'x-ui 解压失败'
 
