@@ -64,13 +64,17 @@ stop()
 		while iptables -D INPUT -p 6 --dport $server_port -j ACCEPT; do :;done
 		while ip6tables -D INPUT -p 6 --dport $server_port -j ACCEPT; do :;done
 	done 2>/dev/null
-	status | grep stopped && return 0
 	echo -n "Stopping cns:"
 	kill `cat [cns_install_dir]/run.pid 2>/dev/null` 2>/dev/null
+	# cns -daemon 会留下父子进程，仅杀 run.pid 可能残留，精准 pkill 兜底
+	pkill -f "[c]ns -json=cns.json" 2>/dev/null
 	sleep 1
-	grep -q cns /proc/`cat [cns_install_dir]/run.pid`/comm 2>/dev/null && \
-		echo -e "\033[60G[\033[31mFAILED\033[0m]" || \
+	pkill -9 -f "[c]ns -json=cns.json" 2>/dev/null
+	if pgrep -f "[c]ns -json=cns.json" >/dev/null 2>&1; then
+		echo -e "\033[60G[\033[31mFAILED\033[0m]"
+	else
 		echo -e "\033[60G[\033[32m  OK  \033[0m]"
+	fi
 }
 
 restart()

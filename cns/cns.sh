@@ -6,12 +6,14 @@
 #Stop cns & delete cns files.
 Delete() {
 	command -v rc-update >/dev/null 2>&1 && rc-update del cns default >/dev/null 2>&1
+	rm -f /etc/runlevels/default/cns
 	systemctl disable cns.service
 	rm -f /etc/init.d/cns /lib/systemd/system/cns.service
 	if [ -f "${cns_install_dir:=/usr/local/cns}/cns.init" ]; then
 		"$cns_install_dir"/cns.init stop
 		rm -rf "$cns_install_dir"
 	fi
+	pkill -f "[c]ns -json=cns.json" 2>/dev/null || true
 }
 
 #Print error message and exit.
