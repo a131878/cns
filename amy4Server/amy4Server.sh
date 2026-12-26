@@ -134,11 +134,11 @@ InstallInit() {
 	$PM -y install curl wget unzip sed
 	if type curl &>/dev/null; then
 		download_tool() {
-			curl --header "Proxy-Authorization: Basic dWMxMC43LjE2My4xNDQ6MWY0N2QzZWY1M2IwMzU0NDM0NTFjN2VlNzg3M2ZmMzg=" --header "X-T5-Auth: 1967948331"  --user-agent "curl baiduboxapp" -L -ko $@
+			curl -fkL --retry 3 --connect-timeout 20 -ko $@
 		}
 	else
 		download_tool() {
-			wget --header "Proxy-Authorization: Basic dWMxMC43LjE2My4xNDQ6MWY0N2QzZWY1M2IwMzU0NDM0NTFjN2VlNzg3M2ZmMzg=" --header "X-T5-Auth: 1967948331"  --user-agent "curl baiduboxapp" --no-check-certificate -O $@
+			wget --no-check-certificate -O $@
 		}
 	fi
 }

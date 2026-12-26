@@ -33,9 +33,13 @@ GetAbi() {
 
 Install() {
 	GetAbi
-	# Alpine(musl) 需 gcompat 运行 glibc 动态链接的 x-ui，tzdata 供面板时区使用
+	# Alpine(musl)：amd64/arm64 包为 glibc 动态链接需 gcompat；arm(32位)静态版仅需 tzdata
 	if [ -f /etc/alpine-release ]; then
-		apk add --no-cache tzdata >/dev/null 2>&1  # 静态版无需 gcompat，仅需时区库
+		if [ "$arch" = 'amd64' ] || [ "$arch" = 'arm64' ]; then
+			apk add --no-cache gcompat tzdata >/dev/null 2>&1
+		else
+			apk add --no-cache tzdata >/dev/null 2>&1
+		fi
 	elif command -v systemctl >/dev/null 2>&1; then
 		command -v tzdata >/dev/null 2>&1 || true
 	fi
