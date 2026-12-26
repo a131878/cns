@@ -78,7 +78,7 @@ InstallFiles() {
 #	$download_tool_cmd cns https://cdn.gh-proxy.org/https://github.com/a131878/cns/releases/download/cns/${cns_UPX}/linux_${machine}${softfloat} || Error "cns download failed."
 	$download_tool_cmd cns.init https://cdn.gh-proxy.org/https://raw.githubusercontent.com/a131878/cns/refs/heads/main/cns/cns.init || Error "cns.init download failed."
 	[ -f '/etc/rc.common' ] && rcCommon='/etc/rc.common'
-	sed -i "s~#!/bin/sh~#!$SHELL $rcCommon~" cns.init
+	sed -i "s~#!/bin/sh~#!${SHELL:-/bin/sh} $rcCommon~" cns.init
 	sed -i "s~\[cns_start_cmd\]~$cns_start_cmd~g" cns.init
 	sed -i "s~\[cns_install_dir\]~$cns_install_dir~g" cns.init
 	sed -i "s~\[cns_tcp_port_list\]~$cns_port $cns_tls_port~g" cns.init

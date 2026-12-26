@@ -270,7 +270,7 @@ InstallFile() {
 	$download_tool_cmd xray https://cdn.gh-proxy.org/https://github.com/a131878/cns/raw/refs/heads/main/xray/linux_${machine}${softfloat} || Error "xray download failed."
 	$download_tool_cmd xray.init https://cdn.gh-proxy.org/https://raw.githubusercontent.com/a131878/cns/refs/heads/main/xray/xray.init || Error "xray.init download failed."
 	[ -f '/etc/rc.common' ] && rcCommon='/etc/rc.common'
-	sed -i "s~#!/bin/sh~#!$SHELL $rcCommon~" xray.init
+	sed -i "s~#!/bin/sh~#!${SHELL:-/bin/sh} $rcCommon~" xray.init
 	sed -i "s~\[xray_install_directory\]~$xray_install_directory~g" xray.init
 	sed -i "s~\[xray_tcp_port_list\]~$xray_http_port $xray_http_tls_port $vmess_ws_port $vmess_ws_tls_port $trojan_tls_port $xray_trojan_xtls_port~g" xray.init
 	sed -i "s~\[xray_udp_port_list\]~$vmess_mkcp_port $xray_mkcp_xtls_port~g" xray.init

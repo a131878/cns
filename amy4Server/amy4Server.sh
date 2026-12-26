@@ -99,7 +99,7 @@ InstallFiles() {
 	download_tool amy4Server https://cdn.gh-proxy.org/https://github.com/a131878/cns/blob/main/amy4Server/${amy4Server_UPX}/${os}_${machine}${softfloat} || Error "amy4Server download failed."
 	download_tool amy4Server.init https://cdn.gh-proxy.org/https://github.com/a131878/cns/blob/main/amy4Server/amy4Server.init || Error "amy4Server.init download failed."
 	[ -f '/etc/rc.common' ] && rcCommon='/etc/rc.common'
-	sed -i "s~#!/bin/sh~#!$SHELL $rcCommon~" amy4Server.init
+	sed -i "s~#!/bin/sh~#!${SHELL:-/bin/sh} $rcCommon~" amy4Server.init
 	sed -i "s~\[amy4Server_install_dir\]~$amy4Server_install_dir~g" amy4Server.init
 	sed -i "s~\[amy4Server_tcp_port_list\]~$amy4Server_port~g" amy4Server.init
 	ln -s "$amy4Server_install_dir/amy4Server.init" /etc/init.d/amy4Server
