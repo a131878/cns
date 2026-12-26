@@ -2,6 +2,7 @@
 
 #Stop xray & delete xray files.
 Delete() {
+	command -v rc-update >/dev/null 2>&1 && rc-update del xray default >/dev/null 2>&1
 	systemctl disable xray.service
 	rm -rf /etc/init.d/xray /lib/systemd/system/xray.service
 	if [ -f "${xray_install_directory:=/usr/local/xray}/xray.init" ]; then
@@ -397,6 +398,20 @@ outputLink() {
 }
 
 AddAutoStart() {
+	if command -v rc-update >/dev/null 2>&1; then
+		rm -f /etc/init.d/xray
+		cat > /etc/init.d/xray <<EOF
+#!/sbin/openrc-run
+name="xray"
+description="xray"
+depend() { need net; }
+start() { /bin/sh "$xray_install_directory/xray.init" start; }
+stop()  { /bin/sh "$xray_install_directory/xray.init" stop; }
+status() { /bin/sh "$xray_install_directory/xray.init" status; }
+EOF
+		chmod +x /etc/init.d/xray
+		rc-update add xray default >/dev/null 2>&1 && echo 'Autostart enabled (OpenRC), if you need to close it, run: rc-update del xray default' && return
+	fi
 	if [ -n "$rcCommon" ]; then
 		if /etc/init.d/xray enable; then
 			echo 'Autostart enabled, if you need to close it, run: /etc/init.d/xray disable'

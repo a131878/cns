@@ -2,6 +2,7 @@
 
 #Stop amy4Server & delete amy4Server files.
 Delete() {
+	command -v rc-update >/dev/null 2>&1 && rc-update del amy4Server default >/dev/null 2>&1
 	systemctl disable amy4Server.service
 	chkconfig --del amy4Server
 	/etc/init.d/amy4Server disable
@@ -144,6 +145,20 @@ InstallInit() {
 }
 
 AddAutoStart() {
+	if command -v rc-update >/dev/null 2>&1; then
+		rm -f /etc/init.d/amy4Server
+		cat > /etc/init.d/amy4Server <<EOF
+#!/sbin/openrc-run
+name="amy4Server"
+description="amy4Server"
+depend() { need net; }
+start() { /bin/sh "$amy4Server_install_dir/amy4Server.init" start; }
+stop()  { /bin/sh "$amy4Server_install_dir/amy4Server.init" stop; }
+status() { /bin/sh "$amy4Server_install_dir/amy4Server.init" status; }
+EOF
+		chmod +x /etc/init.d/amy4Server
+		rc-update add amy4Server default >/dev/null 2>&1 && echo '已添加开机自启(OpenRC), 如需关闭请执行: rc-update del amy4Server default' && return
+	fi
 	if [ -n "$rcCommon" ]; then
 		if /etc/init.d/amy4Server enable; then
 			echo '已添加开机自启, 如需关闭请执行: /etc/init.d/amy4Server disable'

@@ -5,6 +5,7 @@
 
 #Stop cns & delete cns files.
 Delete() {
+	command -v rc-update >/dev/null 2>&1 && rc-update del cns default >/dev/null 2>&1
 	systemctl disable cns.service
 	rm -f /etc/init.d/cns /lib/systemd/system/cns.service
 	if [ -f "${cns_install_dir:=/usr/local/cns}/cns.init" ]; then
@@ -103,8 +104,62 @@ InstallFiles() {
 		$download_tool_cmd /lib/systemd/system/cns.service https://cdn.gh-proxy.org/https://raw.githubusercontent.com/a131878/cns/refs/heads/main/cns/cns.service || Error "cns.service download failed."
 		chmod +rwx /lib/systemd/system/cns.service
 		sed -i "s~\[cns_install_dir\]~$cns_install_dir~g"  /lib/systemd/system/cns.service
-		systemctl daemon-reload
+	systemctl daemon-reload
+fi
+}
+
+AddAutoStart() {
+	if command -v rc-update >/dev/null 2>&1; then
+		rm -f /etc/init.d/cns
+		cat > /etc/init.d/cns <<EOF
+#!/sbin/openrc-run
+name="cns"
+description="cns"
+depend() { need net; }
+start() { /bin/sh "$cns_install_dir/cns.init" start; }
+stop()  { /bin/sh "$cns_install_dir/cns.init" stop; }
+status() { /bin/sh "$cns_install_dir/cns.init" status; }
+EOF
+		chmod +x /etc/init.d/cns
+		rc-update add cns default >/dev/null 2>&1 && echo '已添加开机自启(OpenRC), 如需关闭请执行: rc-update del cns default' && return
 	fi
+	if [ -n "$rcCommon" ]; then
+		if /etc/init.d/cns enable; then
+			echo '已添加开机自启, 如需关闭请执行: /etc/init.d/cns disable'
+			return
+		fi
+	fi
+	if type systemctl &>/dev/null && [ -z "$(systemctl --failed|grep -q 'Host is down')" ]; then
+		if systemctl enable cns &>/dev/null; then
+			echo '已添加开机自启, 如需关闭请执行: systemctl disable cns'
+			return
+		fi
+	fi
+	if type chkconfig &>/dev/null; then
+		if chkconfig --add cns &>/dev/null && chkconfig cns on &>/dev/null; then
+			echo '已添加开机自启, 如需关闭请执行: chkconfig cns off'
+			return
+		fi
+	fi
+	if [ -d '/etc/rc.d/rc5.d' -a -f '/etc/init.d/cns' ]; then
+		if ln -s '/etc/init.d/cns' '/etc/rc.d/rc5.d/S99cns'; then
+			echo '已添加开机自启, 如需关闭请执行: rm -f /etc/rc.d/rc5.d/S99cns'
+			return
+		fi
+	fi
+	if [ -d '/etc/rc5.d' -a -f '/etc/init.d/cns' ]; then
+		if ln -s '/etc/init.d/cns' '/etc/rc5.d/S99cns'; then
+			echo '已添加开机自启, 如需关闭请执行: rm -f /etc/rc5.d/S99cns'
+			return
+		fi
+	fi
+	if [ -d '/etc/rc.d' -a -f '/etc/init.d/cns' ]; then
+		if ln -s '/etc/init.d/cns' '/etc/rc.d/S99cns'; then
+			echo '已添加开机自启, 如需关闭请执行: rm -f /etc/rc.d/S99cns'
+			return
+		fi
+	fi
+	echo '没有添加开机自启, 如需开启请手动添加'
 }
 
 #install initialization
@@ -132,7 +187,8 @@ Install() {
 		\r	cns udp flag:\033[35G${cns_udp_flag:-httpUDP}
 		\r	cns encrypt password:\033[35G${cns_encrypt_password}
 		\r	cns tls server port:\033[35G${cns_tls_port}
-		\r`[ -f /etc/init.d/cns ] && /etc/init.d/cns usage || \"$cns_install_dir/cns.init\" usage`\033[0m"
+		\r`[ -f /etc/init.d/cns ] && /etc/init.d/cns usage || \"$cns_install_dir/cns.init\" usage`
+		\r`AddAutoStart`\033[0m"
 }
 
 Uninstall() {
