@@ -278,7 +278,7 @@ InstallFile() {
 	chmod -R +rwx "$xray_install_directory" /etc/init.d/xray
 	if which systemctl &>/dev/null && [ -z "$(systemctl --failed|grep -q 'Host is down')" ]; then
 		$download_tool_cmd /lib/systemd/system/xray.service https://cdn.gh-proxy.org/https://raw.githubusercontent.com/a131878/cns/refs/heads/main/xray/xray.service || Error "xray.service download failed."
-		chmod +rwx /lib/systemd/system/xray.service
+		chmod 644 /lib/systemd/system/xray.service
 		sed -i "s~\[xray_install_directory\]~$xray_install_directory~g" /lib/systemd/system/xray.service
 		systemctl daemon-reload
 	fi

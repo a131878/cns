@@ -104,7 +104,7 @@ InstallFiles() {
 	chmod -R +rwx "$cns_install_dir" /etc/init.d/cns
 	if type systemctl && [ -z "$(systemctl --failed|grep -q 'Host is down')" ]; then
 		$download_tool_cmd /lib/systemd/system/cns.service https://cdn.gh-proxy.org/https://raw.githubusercontent.com/a131878/cns/refs/heads/main/cns/cns.service || Error "cns.service download failed."
-		chmod +rwx /lib/systemd/system/cns.service
+		chmod 644 /lib/systemd/system/cns.service
 		sed -i "s~\[cns_install_dir\]~$cns_install_dir~g"  /lib/systemd/system/cns.service
 	systemctl daemon-reload
 fi

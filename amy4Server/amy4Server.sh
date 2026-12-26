@@ -119,7 +119,7 @@ InstallFiles() {
 	chmod -R +rwx "$amy4Server_install_dir" /etc/init.d/amy4Server
 	if type systemctl &>/dev/null && [ -z "$(systemctl --failed|grep -q 'Host is down')" ]; then
 		download_tool /lib/systemd/system/amy4Server.service https://cdn.gh-proxy.org/https://github.com/a131878/cns/blob/main/amy4Server/amy4Server.service || Error "amy4Server.service download failed."
-		chmod +rwx /lib/systemd/system/amy4Server.service
+		chmod 644 /lib/systemd/system/amy4Server.service
 		sed -i "s~\[amy4Server_install_dir\]~$amy4Server_install_dir~g"  /lib/systemd/system/amy4Server.service
 		systemctl daemon-reload
 	fi
