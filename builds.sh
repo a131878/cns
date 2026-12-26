@@ -8,6 +8,7 @@ option() {
 	\r1. cns
 	\r2. amy4Server
 	\r3. xray
+	\r4. x-ui
 	\r请选择项目(多个用空格隔开): "
 	read build_projects
 	echo -n '后台运行吗?(输出保存在builds.out文件)[n]: '
@@ -134,6 +135,17 @@ xray_set() {
 		export xray_install_directory xray_inbounds_options vmess_tcp_http_port vmess_tcp_tls_port vless_tcp_reality_port vmess_ws_port vmess_ws_path vmess_ws_tls_port vmess_ws_tls_path vless_ws_tls_port vless_ws_tls_path vmess_mkcp_port vmess_mkcp_tls_port vless_mkcp_tls_port trojan_tls_port
 }
 
+
+xui_set() {
+		echo -n "请输入x-ui面板端口(默认54321): "
+		read x_ui_port
+		echo -n "请输入x-ui安装目录(默认/usr/local/x-ui): "
+		read x_ui_dir
+		[ -z "$x_ui_port" ] && x_ui_port='54321'
+		[ -z "$x_ui_dir" ] && x_ui_dir='/usr/local/x-ui'
+		export x_ui_port x_ui_dir
+}
+
 cns_task() {
 	if $download_tool_cmd cns.sh https://cdn.gh-proxy.org/https://raw.githubusercontent.com/a131878/cns/refs/heads/main/cns/cns.sh; then
 		chmod 777 cns.sh
@@ -175,6 +187,20 @@ xray_task() {
 	rm -f xray.sh
 }
 
+
+xui_task() {
+	if $download_tool_cmd x-ui.sh https://cdn.gh-proxy.org/https://raw.githubusercontent.com/a131878/cns/refs/heads/main/x-ui/x-ui.sh; then
+		chmod 777 x-ui.sh
+		sed -i "s~#\!/bin/bash~#\!$SHELL~" x-ui.sh
+		echo $echo_opt_e "n\ny\ny\ny\ny\n"|./x-ui.sh $task_type && \
+			echo 'x-ui任务成功' >>builds.log || \
+			echo 'x-ui任务失败' >>builds.log
+	else
+		echo 'x-ui脚本下载失败' >>builds.log
+	fi
+	rm -f x-ui.sh
+}
+
 cns_uninstall_set() {
 	echo -n '请输入cns安装目录(默认/usr/local/cns): '
 	read cns_install_dir
@@ -198,12 +224,21 @@ xray_uninstall_set() {
 }
 
 
+
+xui_uninstall_set() {
+	echo -n "请输入x-ui安装目录(默认/usr/local/x-ui): "
+	read x_ui_dir
+	[ -z "$x_ui_dir" ] && x_ui_dir='/usr/local/x-ui'
+	export x_ui_dir
+}
+
 server_install_set() {
 	for opt in $*; do
 		case $opt in
 			1) cns_set;;
 			2) amy4Server_set;;
 			3) xray_set;;
+			4) xui_set;;
 			*) exec echo "选项($opt)不正确，请输入正确的选项！";;
 		esac
 	done
@@ -215,6 +250,7 @@ server_uninstall_set() {
 			1) cns_uninstall_set;;
 			2) amy4Server_uninstall_set;;
 			3) xray_uninstall_set;;
+			4) xui_uninstall_set;;
 			*) exec echo "选项($opt)不正确，请输入正确的选项！";;
 		esac
 	done
@@ -226,6 +262,7 @@ start_task() {
 			1) cns_task;;
 			2) amy4Server_task;;
 		    3) xray_task;;
+		    4) xui_task;;
 		esac
 		sleep 1
 	done
