@@ -100,7 +100,7 @@ Uninstall() {
 	fi
 	rm -f /usr/bin/x-ui
 	[ -f "$XUI_DIR/run.pid" ] && kill "$(cat "$XUI_DIR/run.pid")" 2>/dev/null
-	pkill -f "[${XUI_DIR%${XUI_DIR#?}}${XUI_DIR#?}/x-ui]" 2>/dev/null || true
+	pkill -f "[${XUI_DIR%${XUI_DIR#?}}]${XUI_DIR#?}/x-ui" 2>/dev/null || true
 	rm -rf "$XUI_DIR"
 	echo 'x-ui uninstall success.'
 }
