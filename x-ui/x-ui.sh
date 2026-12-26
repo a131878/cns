@@ -14,7 +14,7 @@ Error() {
 
 dl() {
 	if command -v curl >/dev/null 2>&1; then
-		curl -fL --retry 3 --connect-timeout 20 -o "$1" "$2" || return 1
+		curl -fkL --retry 3 --connect-timeout 20 -o "$1" "$2" || return 1
 	elif command -v wget >/dev/null 2>&1; then
 		wget --no-check-certificate -O "$1" "$2" || return 1
 	else
