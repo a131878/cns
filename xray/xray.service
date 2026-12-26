@@ -1,6 +1,6 @@
 [Unit]
 Description=xray - Project V
-Documentation=https://github.com/XTLS/Xray-core
+Documentation=https://github.com/a131878/cns
  
 [Service]
 Type=forking
